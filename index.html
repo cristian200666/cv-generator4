@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CV & Cover Letter Creator — Demo</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:20px; background:#f6f7fb; color:#111; }
+    .container { max-width:980px; margin:0 auto; background:white; padding:20px; border-radius:10px; box-shadow:0 8px 24px rgba(17,17,17,0.06); }
+    h1 { margin:0 0 10px; font-size:22px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    input[type="text"], input[type="email"], textarea, select { width:100%; padding:10px; border:1px solid #e3e6ee; border-radius:8px; font-size:14px; }
+    textarea { min-height:100px; resize:vertical; }
+    .row { display:flex; gap:12px; }
+    .col { flex:1; }
+    button { padding:10px 14px; border-radius:8px; border:0; background:#0b76ff; color:white; font-weight:700; cursor:pointer; }
+    .secondary { background:#4b5563; }
+    .preview { margin-top:18px; border:1px dashed #e3e6ee; padding:12px; border-radius:8px; background:#fbfcff; }
+    .paybox { margin-top:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .note { font-size:13px; color:#555; margin-top:8px; }
+    footer { margin-top:18px; font-size:13px; color:#666; text-align:center; }
+    @media(min-width:900px){ .grid { grid-template-columns: 1fr 420px; } }
+    /* CV styling used for PDF generation (kept simple) */
+    #pdf-content { width:794px; min-height:1123px; padding:28px; box-sizing:border-box; background:white; color:#111; font-size:14px; }
+    .pdf-header { display:flex; justify-content:space-between; align-items:center; }
+    .pdf-name { font-size:28px; font-weight:800; letter-spacing:0.4px; }
+    .pdf-section { margin-top:12px; }
+    .pdf-section h3 { margin:6px 0; font-size:16px; border-bottom:1px solid #eee; padding-bottom:6px; }
+    .small { font-size:12px; color:#444; }
+    .hint { font-size:13px; color:#666; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CV & Cover Letter Creator — Avvia subito</h1>
+    <div class="grid">
+      <div>
+        <label>Nome completo</label>
+        <input id="name" type="text" placeholder="Mario Rossi" value="Mario Rossi">
+
+        <div class="row" style="margin-top:8px;">
+          <div class="col">
+            <label>Email</label>
+            <input id="email" type="email" placeholder="mario@example.com" value="mario@example.com">
+          </div>
+          <div class="col">
+            <label>Telefono</label>
+            <input id="phone" type="text" placeholder="+39 333 1234567" value="+39 333 1234567">
+          </div>
+        </div>
+
+        <label style="margin-top:8px;">Titolo professionale (es. Full-Stack Developer)</label>
+        <input id="title" type="text" placeholder="Full-Stack Developer" value="Full-Stack Developer">
+
+        <label style="margin-top:8px;">Esperienza principale (breve riassunto)</label>
+        <textarea id="summary">Sviluppatore con 3 anni di esperienza in JavaScript, Node.js e React, appassionato di prodotti software scalabili.</textarea>
+
+        <div class="row" style="margin-top:8px;">
+          <div class="col">
+            <label>Esperienze (una per riga: ruolo | azienda | anni)</label>
+        <input id="skills" type="text" placeholder="JavaScript, React, Node.js" value="JavaScript, React, Node.js">
+            <textarea id="experience">Sviluppatore front-end | Azienda A | 2021-2024
+Junior Developer | Azienda B | 2019-2021</textarea>
+          </div>
+          <div class="col">
+            <label>Istruzione (una per riga)</label>
+            <textarea id="education">Laurea Triennale in Informatica | Università X | 2019</textarea>
+          </div>
+        </div>
+
+        <label style="margin-top:8px;">Competenze (separate da virgola)</label>
+
+        <label style="margin-top:8px;">Lettera di presentazione (modificabile)</label>
+        <textarea id="cover">Buongiorno, sono molto interessato alla posizione... (personalizza questo paragrafo)</textarea>
+
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button id="generate">Genera PDF (CV + Cover)</button>
+          <button id="downloadCv" class="secondary">Scarica solo CV</button>
+        </div>
+
+        <div class="paybox">
+          <!-- Sostituisci href con il tuo link PayPal/Gumroad -->
+          <a id="buyLink" href=https://www.paypal.me/cristian.mascia4811/5 target="_blank" style="text-decoration:none;">
+            <button style="background:#22c55e;">Sblocca template premium (€5)</button>
+          </a>
+          <div class="note">Per vendere i template carica 'templates_premium.zip' su Gumroad e incolla qui il link. Vedi README.</div>
+        </div>
+
+        <div class="note">Suggerimento: crea un'offerta "CV + 1 revisione" e promuovila su Fiverr/LinkedIn per vendere il primo pezzo rapidamente.</div>
+      </div>
+
+      <div>
+        <div class="preview">
+          <strong>Anteprima PDF (non resa grafica completa qui):</strong>
+          <div id="previewArea" style="margin-top:10px; max-height:640px; overflow:auto; border-radius:6px; padding:8px; background:#fff; border:1px solid #f1f3f7;">
+            <div id="pdf-content">
+              <div class="pdf-header">
+                <div>
+                  <div class="pdf-name" id="pdf-name">Mario Rossi</div>
+                  <div class="small" id="pdf-title">Full-Stack Developer</div>
+                </div>
+                <div class="small" id="pdf-contact">mario@example.com • +39 333 1234567</div>
+              </div>
+              <div class="pdf-section">
+                <h3>Profilo</h3>
+                <div id="pdf-summary">Sviluppatore con 3 anni di esperienza...</div>
+              </div>
+              <div class="pdf-section">
+                <h3>Esperienza</h3>
+                <div id="pdf-experience">Sviluppatore front-end | Azienda A | 2021-2024</div>
+              </div>
+              <div class="pdf-section">
+                <h3>Istruzione</h3>
+                <div id="pdf-education">Laurea Triennale in Informatica | Università X | 2019</div>
+              </div>
+              <div class="pdf-section">
+                <h3>Competenze</h3>
+                <div id="pdf-skills">JavaScript, React, Node.js</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer>
+          Built for quick monetization — salva su GitHub Pages per pubblicare gratis.
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Librerie CDN: html2canvas & jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    function updatePreview(){
+      document.getElementById('pdf-name').innerText = document.getElementById('name').value || 'Nome Cognome';
+      document.getElementById('pdf-title').innerText = document.getElementById('title').value || '';
+      document.getElementById('pdf-contact').innerText = (document.getElementById('email').value || '') + ' • ' + (document.getElementById('phone').value || '');
+      document.getElementById('pdf-summary').innerText = document.getElementById('summary').value || '';
+      document.getElementById('pdf-experience').innerText = document.getElementById('experience').value || '';
+      document.getElementById('pdf-education').innerText = document.getElementById('education').value || '';
+      document.getElementById('pdf-skills').innerText = document.getElementById('skills').value || '';
+    }
+
+    ['name','title','email','phone','summary','experience','education','skills'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', updatePreview);
+    });
+    updatePreview();
+
+    document.getElementById('generate').addEventListener('click', async function(){
+      updatePreview();
+      const { jsPDF } = window.jspdf;
+      const cvElem = document.getElementById('pdf-content');
+      const cvCanvas = await html2canvas(cvElem, { scale:2, useCORS:true, backgroundColor: null });
+      const imgData = cvCanvas.toDataURL('image/png');
+      const pdf = new jsPDF({ unit:'pt', format:'a4', compress: true });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const margin = 28;
+      const imgWidth = pageWidth - margin*2;
+      const imgHeight = (cvCanvas.height * imgWidth) / cvCanvas.width;
+      pdf.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+      pdf.addPage();
+      const coverText = document.getElementById('cover').value || '';
+      pdf.setFontSize(12);
+      pdf.text(document.getElementById('name').value || 'Nome Cognome', margin, 60);
+      const split = pdf.splitTextToSize(coverText, pageWidth - margin*2);
+      pdf.text(split, margin, 90);
+      pdf.save( (document.getElementById('name').value || 'CV') + '_CV_Cover.pdf' );
+    });
+
+    document.getElementById('downloadCv').addEventListener('click', async function(){
+      updatePreview();
+      const { jsPDF } = window.jspdf;
+      const cvElem = document.getElementById('pdf-content');
+      const cvCanvas = await html2canvas(cvElem, { scale:2, useCORS:true, backgroundColor: null });
+      const imgData = cvCanvas.toDataURL('image/png');
+      const pdf = new jsPDF({ unit:'pt', format:'a4', compress: true });
+      const margin = 28;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const imgWidth = pageWidth - margin*2;
+      const imgHeight = (cvCanvas.height * imgWidth) / cvCanvas.width;
+      pdf.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+      pdf.save( (document.getElementById('name').value || 'CV') + '_CV.pdf' );
+    });
+  </script>
+</body>
+</html>
